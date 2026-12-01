@@ -115,7 +115,41 @@
       align-items: center;
     }
 
-    .color-settings select {
+    .goal {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 1rem;
+      background: var(--counter-background);
+    }
+
+    .goal label {
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+
+    .goal input {
+      box-sizing: border-box;
+      width: min(100%, 12rem);
+    }
+
+    .goal progress {
+      display: block;
+      width: 100%;
+      margin-top: 0.75rem;
+      accent-color: var(--focus);
+    }
+
+    .goal-status {
+      margin-bottom: 0;
+      font-weight: 600;
+    }
+
+    .goal-status:empty {
+      margin: 0;
+    }
+
+    .color-settings select,
+    .goal input {
       min-height: 2.75rem;
       padding-inline: 0.5rem;
       border: 1px solid var(--panel-border);
@@ -126,7 +160,8 @@
     }
 
     button:focus-visible,
-    select:focus-visible {
+    select:focus-visible,
+    input:focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
@@ -166,6 +201,18 @@
       <button id="show-message" type="button">Bấm vào đây</button>
       <button id="reset-count" class="secondary" type="button">Đặt lại</button>
     </div>
+    <div class="goal">
+      <form id="goal-form">
+        <label for="click-goal">Mục tiêu số lần bấm</label>
+        <div class="actions">
+          <input id="click-goal" type="number" min="1" max="9007199254740991" step="1" value="10" required>
+          <button class="secondary" type="submit">Lưu mục tiêu</button>
+        </div>
+      </form>
+      <progress id="goal-progress" value="0" max="10" aria-label="Tiến độ hoàn thành mục tiêu"></progress>
+      <span id="goal-progress-text">0 / 10 lần bấm</span>
+      <p id="goal-status" class="goal-status" role="status"></p>
+    </div>
     <p class="clock">Giờ Việt Nam <time id="vietnam-clock"></time></p>
     <button id="toggle-theme" class="secondary" type="button" aria-pressed="false">Chế độ tối</button>
     <div class="actions color-settings">
@@ -179,7 +226,7 @@
       <button id="reset-color" class="secondary" type="button">Khôi phục màu mặc định</button>
     </div>
   </main>
-  <footer>Version 1.3</footer>
+  <footer>Version 1.4</footer>
   <script>
     const clickCount = document.getElementById('click-count');
     const countButton = document.getElementById('show-message');
@@ -234,10 +281,41 @@
     let count = Number.isSafeInteger(savedCount) && savedCount >= 0 ? savedCount : 0;
     clickCount.value = count;
 
+    const goalInput = document.getElementById('click-goal');
+    const goalProgress = document.getElementById('goal-progress');
+    const goalProgressText = document.getElementById('goal-progress-text');
+    const goalStatus = document.getElementById('goal-status');
+    const goalKey = 'vibe-goal';
+    const savedGoal = Number(readPreference(goalKey));
+    let goal = Number.isSafeInteger(savedGoal) && savedGoal > 0 ? savedGoal : goalInput.valueAsNumber;
+    goalInput.value = goal;
+
+    function updateGoalProgress() {
+      const completed = Math.min(count, goal);
+      goalProgress.max = goal;
+      goalProgress.value = completed;
+      goalProgressText.textContent = `${completed} / ${goal} lần bấm`;
+
+      const message = count >= goal ? 'Chúc mừng! Bạn đã đạt mục tiêu.' : '';
+      if (goalStatus.textContent !== message) {
+        goalStatus.textContent = message;
+      }
+    }
+
+    updateGoalProgress();
+
+    document.getElementById('goal-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      goal = goalInput.valueAsNumber;
+      savePreference(goalKey, goal);
+      updateGoalProgress();
+    });
+
     function updateCount(value) {
       count = value;
       clickCount.value = count;
       savePreference('vibe-count', count);
+      updateGoalProgress();
     }
 
     function applyTheme(theme) {
