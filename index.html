@@ -5,14 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Xin chào Vibe Coding</title>
   <style>
+    :root {
+      color-scheme: light;
+      --page-background: linear-gradient(135deg, #e0f2fe, #bfdbfe 55%, #99f6e4);
+      --text: #172554;
+      --panel: #ffffffeb;
+      --panel-border: white;
+      --counter-background: #eff6ff;
+      --secondary: #e0e7ff;
+      --secondary-hover: #c7d2fe;
+      --focus: #1d4ed8;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-background: linear-gradient(135deg, #0f172a, #172554 55%, #134e4a);
+      --text: #e0e7ff;
+      --panel: #111827;
+      --panel-border: #475569;
+      --counter-background: #1e293b;
+      --secondary: #334155;
+      --secondary-hover: #475569;
+      --focus: #93c5fd;
+    }
+
     body {
       min-height: 100vh;
       margin: 0;
       display: grid;
       grid-template-rows: 1fr auto 1fr;
       justify-items: center;
-      background: linear-gradient(135deg, #e0f2fe, #bfdbfe 55%, #99f6e4);
-      color: #172554;
+      background: var(--page-background);
+      color: var(--text);
       font-family: system-ui, sans-serif;
     }
 
@@ -21,9 +45,9 @@
       box-sizing: border-box;
       width: min(32rem, calc(100% - 2rem));
       padding: clamp(1.5rem, 6vw, 3rem);
-      border: 1px solid white;
+      border: 1px solid var(--panel-border);
       border-radius: 1.5rem;
-      background: #ffffffeb;
+      background: var(--panel);
       box-shadow: 0 1rem 3rem #1e3a8a26;
       text-align: center;
     }
@@ -38,7 +62,7 @@
       margin: 0 0 1.5rem;
       padding: 1rem;
       border-radius: 1rem;
-      background: #eff6ff;
+      background: var(--counter-background);
     }
 
     output {
@@ -72,17 +96,26 @@
     }
 
     button:focus-visible {
-      outline: 3px solid #1d4ed8;
+      outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
 
-    #reset-count {
-      background: #e0e7ff;
-      color: #172554;
+    .secondary {
+      background: var(--secondary);
+      color: var(--text);
     }
 
-    #reset-count:hover {
-      background: #c7d2fe;
+    .secondary:hover {
+      background: var(--secondary-hover);
+    }
+
+    .clock {
+      margin: 1.5rem 0 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock time {
+      display: block;
     }
 
     footer {
@@ -100,23 +133,77 @@
     </div>
     <div class="actions">
       <button id="show-message" type="button">Bấm vào đây</button>
-      <button id="reset-count" type="button">Đặt lại</button>
+      <button id="reset-count" class="secondary" type="button">Đặt lại</button>
     </div>
+    <p class="clock">Giờ Việt Nam <time id="vietnam-clock"></time></p>
+    <button id="toggle-theme" class="secondary" type="button" aria-pressed="false">Chế độ tối</button>
   </main>
-  <footer>Version 1.1</footer>
+  <footer>Version 1.2</footer>
   <script>
     const clickCount = document.getElementById('click-count');
-    let count = 0;
+    const themeButton = document.getElementById('toggle-theme');
+    const clock = document.getElementById('vietnam-clock');
+    const clockFormat = new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      dateStyle: 'full',
+      timeStyle: 'medium',
+    });
+
+    function readPreference(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function savePreference(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch {
+        // Keep the controls usable when browser storage is unavailable.
+      }
+    }
+
+    const savedCount = Number(readPreference('vibe-count'));
+    let count = Number.isSafeInteger(savedCount) && savedCount >= 0 ? savedCount : 0;
+    clickCount.value = count;
+
+    function updateCount(value) {
+      count = value;
+      clickCount.value = count;
+      savePreference('vibe-count', count);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
+    }
+
+    applyTheme(readPreference('vibe-theme') === 'dark' ? 'dark' : 'light');
+
+    themeButton.addEventListener('click', () => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(theme);
+      savePreference('vibe-theme', theme);
+    });
+
+    function updateClock() {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = clockFormat.format(now);
+    }
+
+    updateClock();
+    window.setInterval(updateClock, 1000);
 
     document.getElementById('show-message').addEventListener('click', () => {
-      count += 1;
-      clickCount.value = count;
+      updateCount(count + 1);
       window.alert('Tôi đã biết sử dụng Codex');
     });
 
     document.getElementById('reset-count').addEventListener('click', () => {
-      count = 0;
-      clickCount.value = count;
+      updateCount(0);
     });
   </script>
 </body>
