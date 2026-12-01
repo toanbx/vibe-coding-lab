@@ -84,7 +84,7 @@
       padding: 0.75rem 1.25rem;
       border: 0;
       border-radius: 0.5rem;
-      background: #b91c1c;
+      background: var(--button-color, #b91c1c);
       color: white;
       font: inherit;
       font-weight: 600;
@@ -92,10 +92,41 @@
     }
 
     button:hover {
-      background: #991b1b;
+      background: var(--button-hover, #991b1b);
     }
 
-    button:focus-visible {
+    #show-message[data-color="blue"] {
+      --button-color: #1d4ed8;
+      --button-hover: #1e40af;
+    }
+
+    #show-message[data-color="green"] {
+      --button-color: #166534;
+      --button-hover: #14532d;
+    }
+
+    #show-message[data-color="purple"] {
+      --button-color: #7e22ce;
+      --button-hover: #6b21a8;
+    }
+
+    .color-settings {
+      margin-top: 1rem;
+      align-items: center;
+    }
+
+    .color-settings select {
+      min-height: 2.75rem;
+      padding-inline: 0.5rem;
+      border: 1px solid var(--panel-border);
+      border-radius: 0.5rem;
+      background: var(--secondary);
+      color: var(--text);
+      font: inherit;
+    }
+
+    button:focus-visible,
+    select:focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
@@ -137,10 +168,24 @@
     </div>
     <p class="clock">Giờ Việt Nam <time id="vietnam-clock"></time></p>
     <button id="toggle-theme" class="secondary" type="button" aria-pressed="false">Chế độ tối</button>
+    <div class="actions color-settings">
+      <label for="button-color">Màu nút tăng</label>
+      <select id="button-color">
+        <option value="red">Đỏ</option>
+        <option value="blue">Xanh dương</option>
+        <option value="green">Xanh lá</option>
+        <option value="purple">Tím</option>
+      </select>
+      <button id="reset-color" class="secondary" type="button">Khôi phục màu mặc định</button>
+    </div>
   </main>
-  <footer>Version 1.2</footer>
+  <footer>Version 1.3</footer>
   <script>
     const clickCount = document.getElementById('click-count');
+    const countButton = document.getElementById('show-message');
+    const colorSelect = document.getElementById('button-color');
+    const defaultColor = colorSelect.options[0].value;
+    const colorKey = 'vibe-button-color';
     const themeButton = document.getElementById('toggle-theme');
     const clock = document.getElementById('vietnam-clock');
     const clockFormat = new Intl.DateTimeFormat('vi-VN', {
@@ -164,6 +209,26 @@
         // Keep the controls usable when browser storage is unavailable.
       }
     }
+
+    function applyButtonColor(color) {
+      colorSelect.value = color;
+      if (colorSelect.selectedIndex === -1) {
+        colorSelect.value = defaultColor;
+      }
+      countButton.dataset.color = colorSelect.value;
+    }
+
+    applyButtonColor(readPreference(colorKey) ?? defaultColor);
+
+    colorSelect.addEventListener('change', () => {
+      applyButtonColor(colorSelect.value);
+      savePreference(colorKey, colorSelect.value);
+    });
+
+    document.getElementById('reset-color').addEventListener('click', () => {
+      applyButtonColor(defaultColor);
+      savePreference(colorKey, defaultColor);
+    });
 
     const savedCount = Number(readPreference('vibe-count'));
     let count = Number.isSafeInteger(savedCount) && savedCount >= 0 ? savedCount : 0;
@@ -197,7 +262,7 @@
     updateClock();
     window.setInterval(updateClock, 1000);
 
-    document.getElementById('show-message').addEventListener('click', () => {
+    countButton.addEventListener('click', () => {
       updateCount(count + 1);
       window.alert('Tôi đã biết sử dụng Codex');
     });
