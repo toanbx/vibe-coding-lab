@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xin chào Vibe Coding</title>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #dbeafe;
+      color: #172554;
+      font-family: system-ui, sans-serif;
+    }
+
+    main {
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+    }
+
+    button {
+      padding: 0.75rem 1.25rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: #b91c1c;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Xin chào Vibe Coding</h1>
+    <button id="show-message" type="button">Bấm vào đây</button>
+  </main>
+  <script>
+    document.getElementById('show-message').addEventListener('click', () => {
+      window.alert('Tôi đã biết sử dụng Codex');
+    });
+  </script>
+</body>
+</html>
