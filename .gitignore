@@ -1,0 +1,33 @@
+
+# API Keys và cấu hình bí mật
+.env
+.env.*
+!.env.example
+secrets.json
+credentials.json
+cookie.json
+*.pem
+*.key
+
+# Dữ liệu nội bộ
+private/
+uploads/
+data/
+*.xlsx
+*.xls
+*.csv
+
+# Node.js
+node_modules/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# File tạm
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
